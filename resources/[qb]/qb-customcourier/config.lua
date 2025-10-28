@@ -7,7 +7,8 @@ Config.DeliveriesPerRun = 4
 Config.Cooldown = 120 -- seconds between runs
 Config.DeliveryRadius = 20.0
 Config.InteractionDistance = 2.5
-Config.DeliveryTime = 5000 -- milliseconds used for the progress bar
+Config.DeliveryTime = 5500 -- milliseconds used for the progress bar
+Config.RequireOnFoot = true
 
 Config.Payment = {
     min = 180,
@@ -25,14 +26,58 @@ Config.VehicleRequirement = {
     enabled = true,
     models = {
         joaat('boxville2'),
-        joaat('pony')
-    }
+        joaat('pony'),
+        joaat('mule3')
+    },
+    label = 'delivery van',
+    searchRadius = 18.0
 }
 
 Config.UseTarget = true
 Config.TargetIcon = 'fa-solid fa-box'
 Config.TargetLabel = 'Start courier route'
 Config.TargetDistance = 2.5
+
+Config.RouteBlip = {
+    enabled = true,
+    sprite = 478,
+    color = 5,
+    scale = 1.0
+}
+
+Config.PackageProp = {
+    model = 'hei_prop_heist_box',
+    bone = 60309,
+    offset = vector3(0.05, 0.12, -0.22),
+    rotation = vector3(-5.0, 300.0, 85.0)
+}
+
+Config.Animations = {
+    carry = {
+        dict = 'anim@heists@box_carry@',
+        anim = 'idle',
+        flag = 49
+    },
+    drop = {
+        dict = 'anim@heists@narcotics@trash',
+        anim = 'drop_off',
+        duration = 2000,
+        flag = 48
+    }
+}
+
+Config.UI = {
+    UseSummaryMenu = true,
+    SummaryHeader = 'Courier Route Summary',
+    Currency = '$'
+}
+
+Config.Bonus = {
+    tipChance = 22,
+    tipMin = 35,
+    tipMax = 110,
+    perfectRunBonus = 200
+}
 
 Config.DeliveryLocations = {
     { coords = vector3(-42.17, -1749.54, 29.43), label = 'Strawberry Convenience' },

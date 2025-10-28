@@ -6,6 +6,18 @@ local function notify(src, message, messageType)
     TriggerClientEvent('QBCore:Notify', src, message, messageType or 'primary')
 end
 
+local function awardPerfectBonus(src, Player, runData)
+    if not Config.Bonus or (Config.Bonus.perfectRunBonus or 0) <= 0 then return 0 end
+    if runData.deliveriesCompleted < Config.DeliveriesPerRun then return 0 end
+
+    local bonus = Config.Bonus.perfectRunBonus
+    Player.Functions.AddMoney(Config.Payment.account, bonus, 'qb-customcourier-perfect-run')
+    runData.payout = runData.payout + bonus
+    runData.perfectBonus = bonus
+    notify(src, ('Perfect route bonus earned: $%s'):format(bonus), 'success')
+    return bonus
+end
+
 local function getRandomLocation(previous)
     local choices = {}
     for index, location in ipairs(Config.DeliveryLocations) do
@@ -33,9 +45,37 @@ local function finishRun(src)
         Player.Functions.SetMetaData('couriercooldown', os.time() + Config.Cooldown)
     end
 
+    if not Player then
+        TriggerClientEvent('qb-customcourier:client:FinishJob', src, {
+            totalPayout = runData.payout,
+            deliveries = runData.deliveriesCompleted
+        })
+        return
+    end
+
+    local elapsed = math.max(0, os.time() - (runData.startTime or os.time()))
+    local stats = Player.PlayerData.metadata and Player.PlayerData.metadata.courierstats or {}
+    stats.runs = (stats.runs or 0) + 1
+    stats.deliveries = (stats.deliveries or 0) + runData.deliveriesCompleted
+
+    awardPerfectBonus(src, Player, runData)
+
+    stats.earned = (stats.earned or 0) + runData.payout
+    if runData.deliveriesCompleted >= Config.DeliveriesPerRun then
+        if not stats.bestTime or elapsed < stats.bestTime then
+            stats.bestTime = elapsed
+        end
+    end
+    Player.Functions.SetMetaData('courierstats', stats)
+
     TriggerClientEvent('qb-customcourier:client:FinishJob', src, {
         totalPayout = runData.payout,
-        deliveries = runData.deliveriesCompleted
+        deliveries = runData.deliveriesCompleted,
+        tips = runData.tips or 0,
+        perfectBonus = runData.perfectBonus or 0,
+        elapsed = elapsed,
+        bestTime = stats.bestTime,
+        runsCompleted = stats.runs
     })
 end
 
@@ -50,7 +90,12 @@ local function assignNextDelivery(src)
 
     local location = getRandomLocation(runData.lastLocation)
     runData.lastLocation = location
-    TriggerClientEvent('qb-customcourier:client:AssignDelivery', src, location)
+    TriggerClientEvent('qb-customcourier:client:AssignDelivery', src, {
+        coords = location.coords,
+        label = location.label,
+        sequence = runData.deliveriesCompleted + 1,
+        total = Config.DeliveriesPerRun
+    })
 end
 
 local function stopRun(src, reason)
@@ -91,7 +136,10 @@ RegisterNetEvent('qb-customcourier:server:StartJob', function()
         player = Player.PlayerData.citizenid,
         deliveriesCompleted = 0,
         payout = 0,
-        lastLocation = nil
+        lastLocation = nil,
+        tips = 0,
+        startTime = os.time(),
+        perfectBonus = 0
     }
 
     notify(src, 'Route assigned, check your GPS for the first address.', 'success')
@@ -120,6 +168,16 @@ RegisterNetEvent('qb-customcourier:server:CompleteDelivery', function()
     Player.Functions.AddMoney(Config.Payment.account, payment, 'qb-customcourier-delivery')
     notify(src, ('Package delivered! Earned $%s.'):format(payment), 'success')
 
+    if Config.Bonus and (Config.Bonus.tipChance or 0) > 0 then
+        if math.random(100) <= Config.Bonus.tipChance then
+            local tip = math.random(Config.Bonus.tipMin or 15, Config.Bonus.tipMax or 60)
+            runData.tips = (runData.tips or 0) + tip
+            runData.payout = runData.payout + tip
+            Player.Functions.AddMoney(Config.Payment.account, tip, 'qb-customcourier-tip')
+            notify(src, ('Customer left a tip! +$%s'):format(tip), 'success')
+        end
+    end
+
     assignNextDelivery(src)
 end)
 
@@ -142,4 +200,23 @@ end)
 
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(src)
     stopRun(src)
+end)
+
+QBCore.Functions.CreateCallback('qb-customcourier:server:GetStats', function(source, cb, jobName)
+    local Player = QBCore.Functions.GetPlayer(source)
+    if not Player then
+        cb(nil)
+        return
+    end
+    if jobName and Player.PlayerData.job and Player.PlayerData.job.name ~= jobName then
+        cb(nil)
+        return
+    end
+    local stats = Player.PlayerData.metadata and Player.PlayerData.metadata.courierstats or {}
+    cb({
+        runs = stats.runs or 0,
+        deliveries = stats.deliveries or 0,
+        earned = stats.earned or 0,
+        bestTime = stats.bestTime or 0
+    })
 end)

@@ -5,9 +5,12 @@ A standalone courier job designed for the [QB-Core](https://github.com/qbcore-fr
 ## Features
 
 - 📦 Configurable delivery locations, payouts, and per-run limits.
-- 🚚 Optional vehicle restrictions to keep players in branded vans.
-- 🕒 Built-in cooldown metadata to prevent spam runs.
+- 🚚 Optional vehicle restrictions to keep players in branded vans (with nearby vehicle validation).
+- 🕒 Built-in cooldown metadata and personal best tracking to encourage pacing.
 - 🎯 qb-target integration with an automatic fallback interaction marker.
+- 🎁 Immersive delivery flow with box-carry animations, custom props, and route blips.
+- 💰 Dynamic tip system and perfect-run bonuses for clean routes.
+- 📊 Finish-line summary UI plus `/courierstats` for long-term progress.
 - 🛠️ Simple configuration file for quick tweaks.
 
 ## Installation
@@ -40,12 +43,16 @@ A standalone courier job designed for the [QB-Core](https://github.com/qbcore-fr
 - Toggle `Config.VehicleRequirement.enabled` to allow any vehicle.
 - Adjust `Config.DeliveriesPerRun` for longer or shorter routes.
 - Vehicle restrictions accept hashes (use `joaat('modelname')`).
+- Fine-tune immersion with `Config.PackageProp`, `Config.Animations`, and `Config.RouteBlip`.
+- Adjust UI preferences with `Config.UI` or tweak bonus payouts under `Config.Bonus`.
 
 ## Usage
 
 - Clock in as a courier and interact with the start ped (or use `/courierstart`).
-- Follow the GPS waypoint to each drop-off.
-- Use `/courierstop` to abandon an active route.
+- The assigned route will create a GPS waypoint and blip for each address.
+- Exit your van, grab the parcel, and complete the delivery animation to earn cash.
+- Collect random tips along the way and aim for a perfect route bonus.
+- Use `/courierstop` to abandon an active route, or `/courierstats` to review your record.
 
 ## Notes
 
