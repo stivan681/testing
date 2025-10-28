@@ -42,7 +42,7 @@ A standalone courier job designed for the [QB-Core](https://github.com/qbcore-fr
 - Edit `config.lua` to change delivery coordinates, payouts, cooldowns, or the start ped.
 - Toggle `Config.VehicleRequirement.enabled` to allow any vehicle.
 - Adjust `Config.DeliveriesPerRun` for longer or shorter routes.
-- Vehicle restrictions accept hashes (use `joaat('modelname')`).
+- Vehicle restrictions accept model names (automatically hashed) or pre-hashed values.
 - Fine-tune immersion with `Config.PackageProp`, `Config.Animations`, and `Config.RouteBlip`.
 - Adjust UI preferences with `Config.UI` or tweak bonus payouts under `Config.Bonus`.
 

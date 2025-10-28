@@ -25,9 +25,9 @@ Config.JobPed = {
 Config.VehicleRequirement = {
     enabled = true,
     models = {
-        joaat('boxville2'),
-        joaat('pony'),
-        joaat('mule3')
+        'boxville2',
+        'pony',
+        'mule3'
     },
     label = 'delivery van',
     searchRadius = 18.0

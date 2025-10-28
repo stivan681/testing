@@ -11,6 +11,23 @@ local jobState = {
     lastVehicle = nil
 }
 
+local function hashModel(model)
+    if type(model) ~= 'string' then return model end
+    if joaat then
+        return joaat(model)
+    end
+    if GetHashKey then
+        return GetHashKey(model)
+    end
+    return model
+end
+
+if Config.VehicleRequirement and Config.VehicleRequirement.models then
+    for key, model in pairs(Config.VehicleRequirement.models) do
+        Config.VehicleRequirement.models[key] = hashModel(model)
+    end
+end
+
 local function loadAnimDict(dict)
     if not dict or dict == '' then return end
     RequestAnimDict(dict)
@@ -20,7 +37,7 @@ local function loadAnimDict(dict)
 end
 
 local function loadModel(model)
-    if type(model) == 'string' then model = joaat(model) end
+    model = hashModel(model)
     if not IsModelInCdimage(model) then return false end
     RequestModel(model)
     while not HasModelLoaded(model) do
@@ -141,7 +158,7 @@ local function attachPackageProp(ped)
     deletePackageProp()
     local propModel = Config.PackageProp and Config.PackageProp.model
     if not propModel then return end
-    if type(propModel) == 'string' then propModel = joaat(propModel) end
+    propModel = hashModel(propModel)
     RequestModel(propModel)
     while not HasModelLoaded(propModel) do
         Wait(5)
